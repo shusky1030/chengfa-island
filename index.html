@@ -174,6 +174,14 @@ th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--off);white
 td.c{font-family:var(--f-num);font-weight:800;border-radius:8px}
 .note{font-size:14px;color:var(--ink-soft)}
 textarea{width:100%;min-height:120px;font:14px/1.5 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);padding:10px}
+.panel.share{border:4px solid var(--sea)}
+.qr-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.qr{background:#fff;border-radius:16px;padding:10px;width:200px;box-shadow:0 0 0 3px var(--line)}
+.qr svg{display:block;width:100%;height:auto}
+.qr.big{width:min(80vw,64vh,560px);padding:16px}
+.note ul,ul.note{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.banner{background:#FFF6D6;border-radius:18px;padding:10px 16px;font-weight:700;color:#8A5A00}
+.sheet{max-height:calc(100vh - 24px);overflow:auto}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -191,6 +199,7 @@ textarea{width:100%;min-height:120px;font:14px/1.5 ui-monospace,monospace;border
 </div>
 <canvas id="fx"></canvas>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -236,6 +245,41 @@ try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
 if(!S||!Array.isArray(S.students))S=defState();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
+/* ---------- class set-up QR: the teacher's roster + settings travel inside the link (#c=...) ----------
+   A tablet that opens such a link copies the roster and settings, keeps each student's own progress,
+   and switches to student mode (no teacher button). */
+const MKEYS=["count","chant","choice","pad","challenge"];
+function b64e(str){const b=new TextEncoder().encode(str);let s="";b.forEach(x=>{s+=String.fromCharCode(x);});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b);}
+function packClass(){return b64e(JSON.stringify({v:1,s:S.sound?1:0,p:S.pinH||"",t:Date.now(),st:S.students.map(x=>{const z=x.set;return [x.id,x.name,x.avatar,z.tables.join(""),MKEYS.reduce((a,k,i)=>a|(z.modes[k]?1<<i:0),0),z.n,z.choices,z.order==="seq"?1:0,z.hintFirst?1:0,z.autoSpeak?1:0,z.dojoEvery,z.sec];})}));}
+function appURL(){return location.origin+location.pathname;}
+function classURL(){return appURL()+"#c="+packClass();}
+function oneOf(v,list,d){return list.includes(v)?v:d;}
+function unpackClass(code){
+  const o=JSON.parse(b64d(code));if(!o||o.v!==1||!Array.isArray(o.st))return null;
+  const st=o.st.slice(0,40).map(a=>{if(!Array.isArray(a))return null;
+    const tables=[...new Set([...String(a[3]||"")].map(Number).filter(t=>ORDER.includes(t)))];
+    const mb=(+a[4])|0;const modes={};MKEYS.forEach((k,i)=>{modes[k]=!!(mb&(1<<i));});if(!MKEYS.some(k=>modes[k]))modes.choice=true;
+    return {id:String(a[0]||"").replace(/[^a-z0-9]/gi,"").slice(0,12)||Math.random().toString(36).slice(2,9),name:String(a[1]||"同學").slice(0,10),avatar:oneOf(a[2],AVATARS,"🐯"),
+      set:{tables,modes,n:oneOf(+a[5],[5,8,10],8),choices:oneOf(+a[6],[2,3],3),order:a[7]?"seq":"random",hintFirst:!!a[8],autoSpeak:!!a[9],dojoEvery:oneOf(+a[10],[1,2,3,4,5],3),sec:oneOf(+a[11],[60,90,120],60)}};}).filter(Boolean);
+  return st.length?{sound:!!o.s,pinH:typeof o.p==="string"?o.p.slice(0,20):"",students:st}:null;}
+function applyClass(c){
+  const pool={};(S.archived||[]).concat(S.students).forEach(s=>{pool[s.id]=s;});
+  const next=c.students.map(n=>Object.assign(pool[n.id]||newStudent(n.name,n.avatar),{id:n.id,name:n.name,avatar:n.avatar,set:n.set}));
+  S.archived=Object.values(pool).filter(s=>!next.some(n=>n.id===s.id)).slice(-40);
+  S.students=next;S.sound=c.sound;
+  if(c.pinH&&c.pinH!==S.pinH){S.pinH=c.pinH;delete S.recH;}
+  S.studentMode=true;save();
+}
+let classMsg="";
+(function(){
+  const m=/[#&]c=([A-Za-z0-9_-]+)/.exec(location.hash||"");if(!m)return;
+  try{const c=unpackClass(m[1]);if(c){applyClass(c);classMsg="已經換成老師的班級設定了！";}else classMsg="這個 QR Code 讀不出來，請老師重新產生一次。";}
+  catch(e){classMsg="這個 QR Code 讀不出來，請老師重新產生一次。";}
+  try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+})();
+function qrSVG(text){try{if(typeof qrcode!=="function")return "";const q=qrcode(0,"L");q.addData(text);q.make();return q.createSvgTag(6,8);}catch(e){return "";}}
+
 /* ---------- sound & speech ---------- */
 let ac=null;
 function tone(fs,dur){if(!S.sound)return;dur=dur||0.12;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;const t=ac.currentTime+i*dur;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur*2);});}catch(e){}}
@@ -272,10 +316,10 @@ function render(){
 }
 
 function rWho(){
-  return `<div class="bar"><div><div class="title">乘法小島</div><div class="sub">二上 2、5、4、8、3、6、7、9 的乘法</div></div><div class="spacer"></div>
-  <button class="pill hold" id="hold" aria-label="老師設定，按住兩秒">⚙️ 老師（按住 2 秒）<i></i></button></div>
+  return `<div class="bar"><div><div class="title" ${S.studentMode?'id="unlock" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"':""}>乘法小島</div><div class="sub">二上 2、5、4、8、3、6、7、9 的乘法</div></div><div class="spacer"></div>
+  ${S.studentMode?"":`<button class="pill hold" id="hold" aria-label="老師設定，按住兩秒">⚙️ 老師（按住 2 秒）<i></i></button>`}</div>
   <h2 style="font-size:26px">你是誰？點一下你的名字</h2>
-  <div class="who-grid">${S.students.map(s=>`<button class="who" data-act="pick" data-id="${s.id}"><div class="av">${s.avatar}</div><div class="nm">${esc(s.name)}</div><div class="pill" style="box-shadow:none;background:var(--sky)">⭐ <span class="num">${s.stars}</span>　貼紙 <span class="num">${s.stickers.length}</span></div></button>`).join("")}</div>`;
+  <div class="who-grid">${S.students.map(s=>`<button class="who" data-act="pick" data-id="${esc(s.id)}"><div class="av">${esc(s.avatar)}</div><div class="nm">${esc(s.name)}</div><div class="pill" style="box-shadow:none;background:var(--sky)">⭐ <span class="num">${s.stars}</span>　貼紙 <span class="num">${s.stickers.length}</span></div></button>`).join("")}</div>`;
 }
 
 function rMap(){
@@ -283,7 +327,7 @@ function rMap(){
   const next=ORDER.find(t=>set.tables.includes(t)&&[1,2,3,4,5,6,7,8,9].some(m=>factLevel(st,t,m)<3));
   const dots=Array.from({length:set.dojoEvery},(_,i)=>`<b class="${i<st.dojo.p?"on":""}"></b>`).join("");
   return `<div class="bar"><button class="icon-btn" data-act="who" aria-label="換人">↩</button>
-  <div class="pill" style="font-size:22px">${st.avatar} ${esc(st.name)}</div><div class="spacer"></div>
+  <div class="pill" style="font-size:22px">${esc(st.avatar)} ${esc(st.name)}</div><div class="spacer"></div>
   <div class="pill">⭐ <span class="num">${st.stars}</span></div>
   <button class="pill" data-act="book">📒 貼紙本 <span class="num">${st.stickers.length}</span></button>
   <div class="pill dojo" title="Dojo 點數進度">Dojo <span class="dots">${dots}</span></div></div>
@@ -512,7 +556,12 @@ app.addEventListener("click",e=>{
 });
 
 /* ---------- teacher ---------- */
-function bindHold(){const h=document.getElementById("hold");if(!h)return;let tm=null;
+function bindUnlock(){const u=document.getElementById("unlock");if(!u)return;let tm=null;
+  const on=e=>{e.preventDefault();tm=setTimeout(()=>{if(!S.pinH)return;pinSt={mode:"enter",buf:"",msg:"老師要回到設定，請輸入老師密碼"};go("pin");},5000);};
+  const off=()=>clearTimeout(tm);
+  u.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>u.addEventListener(ev,off));
+  u.addEventListener("contextmenu",e=>e.preventDefault());}
+function bindHold(){bindUnlock();const h=document.getElementById("hold");if(!h)return;let tm=null;
   const on=e=>{e.preventDefault();h.classList.add("on");tm=setTimeout(()=>{h.classList.remove("on");pinSt={mode:S.pinH?"enter":"set1",buf:"",msg:S.pinH?"":"第一次使用，請設定 4 位數的老師密碼"};go("pin");},1600);};
   const off=()=>{h.classList.remove("on");clearTimeout(tm);};
   h.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>h.addEventListener(ev,off));
@@ -532,7 +581,7 @@ function rPin(){
   <div class="stage" style="gap:16px"><div style="display:flex;gap:14px">${dots}</div>
   <div class="sub" style="min-height:1.6em;font-size:18px;text-align:center;${p.err?"color:var(--coral);font-weight:900":""}">${esc(p.err||p.msg||"")}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pk" data-k="${n}">${n}</button>`).join("")}<button class="del" data-act="pk" data-k="del" aria-label="刪除">⌫</button><button data-act="pk" data-k="0">0</button><span></span></div>
-  ${p.mode==="enter"?`<button class="btn small" data-act="pin-forgot">忘記密碼？用備用碼重設</button>`:""}
+  ${p.mode==="enter"&&S.recH?`<button class="btn small" data-act="pin-forgot">忘記密碼？用備用碼重設</button>`:""}
   ${p.mode==="recover"?`<button class="btn small" data-act="pin-back">回到輸入密碼</button>`:""}</div>`;
 }
 function pinKey(k){
@@ -546,7 +595,7 @@ function pinKey(k){
     if(p.mode==="enter"||p.mode==="recover"){
       if(Date.now()<pinLockUntil){p.err="輸入錯太多次，請等 30 秒再試";render();return;}
       const ok=p.mode==="enter"?hashPin(v)===S.pinH:hashPin("r"+v)===S.recH;
-      if(ok){pinFails=0;if(p.mode==="enter"){teacherTab=0;go("teacher");}else{pinSt={mode:"set1",buf:"",msg:"備用碼正確，請設定新的 4 位數密碼"};render();}return;}
+      if(ok){pinFails=0;if(p.mode==="enter"){if(S.studentMode){S.studentMode=false;save();}teacherTab=0;go("teacher");}else{pinSt={mode:"set1",buf:"",msg:"備用碼正確，請設定新的 4 位數密碼"};render();}return;}
       pinFails++;if(pinFails>=5){pinFails=0;pinLockUntil=Date.now()+30000;p.err="輸入錯太多次，請等 30 秒再試";}else p.err=p.mode==="enter"?"密碼不對，請再試一次":"備用碼不對，請再試一次";
       sfx.no();render();return;}
     if(p.mode==="set1"){pinSt={mode:"set2",buf:"",first:v,msg:"請再輸入一次剛剛的密碼"};render();return;}
@@ -564,7 +613,8 @@ function rTeacher(){
   const chip=(on,act,attrs,txt)=>`<button class="chip ${on?"on":""}" data-act="${act}" ${attrs}>${txt}</button>`;
   let h=`<div class="bar"><button class="icon-btn" data-act="who" aria-label="回首頁">↩</button><h2 style="font-size:28px">老師設定</h2><div class="spacer"></div>
   <button class="chip ${S.sound?"on":""}" data-act="t-sound">音效 ${S.sound?"開":"關"}</button><button class="chip" data-act="t-pin">🔒 更改密碼</button></div>
-  <div class="tabs">${S.students.map((s,i)=>chip(i===teacherTab,"t-tab",`data-i="${i}"`,s.avatar+" "+esc(s.name))).join("")}<button class="chip" data-act="t-add">＋ 新增學生</button></div>
+  ${classPanel()}
+  <div class="tabs">${S.students.map((s,i)=>chip(i===teacherTab,"t-tab",`data-i="${i}"`,esc(s.avatar)+" "+esc(s.name))).join("")}<button class="chip" data-act="t-add">＋ 新增學生</button></div>
   <div class="panel"><h3>基本資料</h3>
    <div class="field"><label for="t-name">名字（畫面顯示）</label><input type="text" id="t-name" value="${esc(st.name)}" maxlength="10"><button class="btn small primary" data-act="t-savename">儲存名字</button></div>
    <div class="field"><label>頭像</label>${AVATARS.map(a=>chip(st.avatar===a,"t-av",`data-a="${a}"`,a)).join("")}</div>
@@ -597,6 +647,29 @@ function rTeacher(){
    <p class="note">紀錄存在這台平板的瀏覽器裡。學校和家裡用不同平板時，紀錄會分開。</p></div>`;
   return h;
 }
+function classPanel(){
+  const svg=qrSVG(classURL());
+  return `<div class="panel share"><h3>📱 班級設定 QR Code（給學生平板掃）</h3>
+  <div class="qr-row">${svg?`<div class="qr">${svg}</div>`:`<div class="banner">QR Code 產生失敗（可能沒有網路），請按「複製連結」傳給學生平板。</div>`}
+  <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1">
+   <b style="font-size:18px">學生平板用相機掃這個 QR Code，就會變成跟這台一樣的學生名單和練習設定。</b>
+   <ul class="note">
+    <li>掃過的平板只會出現學生畫面，看不到老師按鈕。幾台平板同時用都可以。</li>
+    <li>改了名單或任何設定後，這個 QR Code 會跟著變，要請學生<b>再掃一次新的</b>。</li>
+    <li>重新掃不會清掉學生的星星、貼紙和練習紀錄。</li>
+    <li>在學生平板上要回到老師設定：按住「乘法小島」標題 5 秒，再輸入老師密碼。</li>
+    <li>名單會放在連結裡，請用暱稱或座號。</li>
+   </ul>
+   <div class="bar"><button class="btn small primary" data-act="t-qrbig">🔍 放大給全班掃</button><button class="btn small" data-act="t-copyurl">複製連結</button></div>
+  </div></div></div>`;
+}
+function qrSheet(){
+  const svg=qrSVG(classURL());
+  return `<div class="sheet-bg" data-act="closesheet" style="place-items:center"><div class="sheet" role="dialog" aria-label="班級設定 QR Code" style="align-items:center;text-align:center">
+  <div class="bar" style="width:100%"><h2 style="font-size:30px">📱 掃一掃，進入乘法小島</h2><div class="spacer"></div><button class="icon-btn" data-act="closesheet" aria-label="關閉">✕</button></div>
+  ${svg?`<div class="qr big">${svg}</div>`:`<div class="banner">QR Code 產生失敗，請按「複製連結」。</div>`}
+  <div class="sub">${S.students.map(s=>esc(s.avatar)+" "+esc(s.name)).join("　")}</div></div></div>`;
+}
 function summary(st){let s=`【${st.name}】乘法練習紀錄（${nowStr()} 匯出）\n`;
   ORDER.forEach(t=>{const parts=[];for(let m=1;m<=9;m++){const f=st.facts[t+"x"+m];if(f&&f.n)parts.push(`×${m} ${f.ok}/${f.n}`);}if(parts.length)s+=`${t} 的乘法：${parts.join("、")}\n`;});
   s+=`\n最近練習：\n`;st.log.slice(-30).forEach(l=>{s+=`${l.d}　${l.t} 的乘法　${MODES[l.mode].nm}　${l.mode==="challenge"?"答對 "+l.ok+" 題":l.mode==="chant"?"自評會 "+l.ok+"/9":l.ok+"/"+l.total}\n`;});
@@ -604,6 +677,8 @@ function summary(st){let s=`【${st.name}】乘法練習紀錄（${nowStr()} 匯
 function teacherAct(a,el){
   const st=S.students[teacherTab];if(!st)return;const set=st.set;const keepConfirm=a==="t-reset"||a==="t-del";if(!keepConfirm)confirmReset=null;
   switch(a){
+    case "t-qrbig":sheet=qrSheet();render();return;
+    case "t-copyurl":{const u=classURL();try{navigator.clipboard.writeText(u).then(()=>talk("連結已複製！可以傳給學生平板打開",true),()=>talk("複製失敗，請改用 QR Code"));}catch(_){talk("複製失敗，請改用 QR Code");}return;}
     case "t-tab":teacherTab=+el.dataset.i;break;
     case "t-sound":S.sound=!S.sound;break;
     case "t-add":S.students.push(newStudent("新同學",AVATARS[S.students.length%AVATARS.length]));teacherTab=S.students.length-1;break;
@@ -630,7 +705,7 @@ function teacherAct(a,el){
 }
 
 render();
-talk("哈囉！我是小星星，一起來練習乘法吧！");
+talk(classMsg||"哈囉！我是小星星，一起來練習乘法吧！",!!classMsg);
 })();
 </script>
 
