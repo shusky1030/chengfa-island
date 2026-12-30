@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#98e4ff">
+<title>乘法小島大對戰</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cup.css">
+<link rel="stylesheet" href="online.css">
+</head>
+<body>
+<!-- 本頁所有圖案皆以向量路徑繪製，共用的圖形原點設在中心附近。 -->
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff58c"/><stop offset="1" stop-color="#ffae32"/></linearGradient>
+  <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#fff1d4"/><stop offset=".5" stop-color="#ffa7a0"/><stop offset="1" stop-color="#fa686e"/></linearGradient>
+  <linearGradient id="night" x2=".4" y2="1"><stop stop-color="#5976a5"/><stop offset="1" stop-color="#23355b"/></linearGradient>
+  <linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#adeb53"/><stop offset="1" stop-color="#21b475"/></linearGradient>
+  <g id="cloud" fill="white"><path d="M-82 0Q-96-25-60-24Q-50-48-29-38C-23-88 49-82 45-33Q71-43 75-19Q102-19 96 0Z"/></g>
+  <g id="bird" fill="none" stroke="#388fb0" stroke-width="5" stroke-linecap="round"><path d="M-19-6Q-6-7 0 4Q6-7 19-6"/></g>
+  <path id="glint" fill="#fff" d="M0-14Q2-2 11 0Q2 2 0 14Q-2 2-11 0Q-2-2 0-14"/>
+  <g id="face" fill="#3c3441">
+    <ellipse cx="-14" cy="-2" rx="4" ry="6"/><ellipse cx="14" cy="-2" rx="4" ry="6"/>
+    <path d="M-6 6Q0 14 6 6" stroke="#3c3441" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <g fill="#ff7280"><ellipse cx="-23" cy="6" rx="6" ry="3.5"/><ellipse cx="23" cy="6" rx="6" ry="3.5"/></g>
+  </g>
+  <g id="star" stroke-linejoin="round">
+    <path d="M-13-30Q0-64 13-30L18-18L37-16Q62-14 41 5L26 16L31 36Q35 54 17 45L0 34L-17 45Q-35 54-31 36L-26 16L-41 5Q-62-14-37-16L-18-18Z" fill="url(#gold)" stroke="#ac591e" stroke-width="4"/>
+    <path d="M-36-9L-13-12L-3-34" fill="none" stroke="#fffab6" stroke-width="5" stroke-linecap="round"/>
+    <circle cy="-22" r="3" fill="#ffa32d"/><circle cx="-19" cy="30" r="3" fill="#f99521"/>
+    <use href="#face" y="5"/>
+  </g>
+  <g id="shell" stroke-linejoin="round">
+    <path d="M-26 28L-45 3Q-57-17-39-23Q-39-41-21-39Q-12-54 0-45Q14-54 22-39Q40-41 40-23Q57-17 45 3L26 28Q35 45 16 42L0 39L-16 42Q-35 45-26 28Z" fill="url(#pink)" stroke="#a53c51" stroke-width="4"/>
+    <path d="M-39-22L-29-7M-21-37L-15-18M0-42V-20M21-37L15-18M39-22L29-7M-24 29Q0 23 24 29" stroke="#ed7b78" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <use href="#face" y="4"/>
+  </g>
+  <g id="palm">
+    <path d="M-8 6Q28-54 1-135L14-135Q46-62 16 6Z" fill="#ca793c" stroke="#99572d" stroke-width="4"/>
+    <path d="M11-20L26-15M19-47L31-42M21-76L30-73M18-105L24-102" stroke="#ecab56" stroke-width="6"/>
+    <g transform="translate(8 -128)" stroke="#13885c" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M0 0Q-68-29-79 43L-57 21L-56 30L-29 11L-28 19Z" fill="#129e69"/>
+      <path d="M0 0Q42-34 85 20L60 15L65 23L29 13L34 21Z" fill="#13aa68"/>
+      <path d="M0 0Q-58-64-100-15L-70-17L-77-10L-42-12L-49-5Z" fill="url(#leaf)"/>
+      <path d="M0 0Q17-66 79-42L52-32L62-31L28-16L38-16Z" fill="url(#leaf)"/>
+      <path d="M0 0Q-1-57-42-63L-30-44L-39-47L-19-17Z" fill="#63cf52"/>
+      <path d="M0 0Q37-9 43 55L23 35L23 43Z" fill="#6cd548"/>
+    </g>
+    <g fill="#95522c"><circle cx="2" cy="-121" r="10"/><circle cx="18" cy="-115" r="9"/></g>
+  </g>
+  <g id="island">
+    <ellipse cy="5" rx="156" ry="17" fill="#f0fff3"/>
+    <path d="M-150 2Q-95-37-47-29Q40-66 150 2Q0 26-150 2" fill="#ffcd71"/>
+    <path d="M-143-1Q-98-40-47-34Q40-67 148-1Q3 11-143-1" fill="#fff0af"/>
+    <use href="#palm" transform="translate(47 -26) scale(.72)"/>
+    <use href="#palm" transform="translate(6 -28) scale(-1 1)"/>
+    <path d="M-83-29Q-88-66-60-46Q-59-88-32-58Q-16-80 1-46Q22-64 27-43Q51-67 60-38Q87-57 92-23Q23-32-83-29" fill="#2cbc74"/>
+    <path d="M-64-26Q-56-47-35-34Q-15-64 4-41Q29-58 40-35Q58-48 70-24" fill="#96da46"/>
+  </g>
+  <g id="boat">
+    <path d="M1 0V-88" stroke="#97613d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M7-77Q45-52 46-15H7Z" fill="#fffaf0"/>
+    <path d="M-4-67L-43-15H-4Z" fill="#ff6960"/>
+    <path d="M-50-9H54L35 9H-30Z" fill="#e55943"/><path d="M-46-5H48" stroke="#fff" stroke-width="5"/>
+    <path d="M4-87L28-81L4-74Z" fill="#ffb935"/>
+  </g>
+  <g id="bomb">
+    <path d="M-12-29V-51H12V-29" fill="#ffc45e" stroke="#26334d" stroke-width="4"/>
+    <circle r="40" fill="url(#night)" stroke="#182748" stroke-width="5"/>
+    <path d="M-28-10Q-25-21-13-26" stroke="#a6c4e8" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g fill="white"><ellipse cx="-11" cy="1" rx="4" ry="6"/><ellipse cx="11" cy="1" rx="4" ry="6"/><ellipse cy="14" rx="4.5" ry="6"/></g>
+    <path d="M-23 11h5M18 11h5" stroke="#ff9489" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g id="spark"><path d="M0-20L5-7L16-12L11-1L21 5L6 7L6 20L-3 10L-16 16L-12 3L-22-5L-7-7Z" fill="#ff8536"/><circle r="9" fill="#fff375"/></g>
+  <g id="crown" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M-32 9C-63 0-54-32-36-33Q-36-50-16-48Q7-74 25-48Q47-47 44-29Q64-6 35 7Q18 22 0 9Q-16 21-32 9" fill="url(#leaf)" stroke="#188752"/>
+    <path d="M-39-23Q-35-34-25-30M-16-42Q-4-55 7-48" stroke="#deff7c" stroke-linecap="round" fill="none"/>
+    <g fill="#ff7050" stroke="#c14e2d"><circle cx="-28" cy="-8" r="10"/><circle cx="22" cy="-21" r="11"/><circle cx="-5" cy="-30" r="9"/></g>
+    <path d="M-30-13h2M18-25h3M-7-34h2" stroke="#ffe693" stroke-linecap="round"/>
+  </g>
+  <g id="rope">
+    <path d="M-150 0H150" stroke="#8f4c25" stroke-width="13" stroke-linecap="round"/>
+    <path d="M-150-1H150" stroke="#ffce69" stroke-width="8"/>
+    <path d="M-150 0H150" stroke="#c47730" stroke-width="8" stroke-dasharray="3 7"/>
+  </g>
+  <g id="ribbon">
+    <path d="M-7 0L-14 30L0 22L11 31L6 0Z" fill="#ff5c53" stroke="#a42e39" stroke-width="3"/>
+    <rect x="-11" y="-9" width="22" height="17" rx="6" fill="#ff7555" stroke="#ae3737" stroke-width="3"/>
+  </g>
+  <g id="bot"><rect x="-24" y="-10" width="48" height="23" rx="7" fill="currentColor"/>
+    <path d="M0-10V-20" stroke="currentColor" stroke-width="4"/><circle cy="-21" r="4" fill="currentColor"/>
+    <rect x="-18" y="-15" width="36" height="32" rx="10" fill="#fff" stroke="currentColor" stroke-width="3"/>
+    <rect x="-13" y="-9" width="26" height="17" rx="7" fill="currentColor"/>
+    <path d="M-6-2v3M6-2v3" stroke="white" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="friends" fill="currentColor"><circle cx="-10" cy="-9" r="9"/><circle cx="12" cy="-8" r="8"/>
+    <path d="M-25 15Q-25 2-10 2Q4 2 4 15V17H-25ZM4 3Q25-1 25 16H8Q8 8 4 3"/></g>
+</defs>
+</svg>
+<div id="sky" aria-hidden="true">
+  <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice">
+    <circle cx="1164" cy="153" r="106" fill="#fff8b8" opacity=".38"/><circle cx="1164" cy="153" r="80" fill="#fff2a5"/>
+    <g fill="white" opacity=".85"><use href="#cloud" transform="translate(100 174) scale(1.9)"/><use href="#cloud" transform="translate(1270 252) scale(1.7)"/><use href="#cloud" x="378" y="78"/><use href="#cloud" transform="translate(80 369) scale(1.2)"/></g>
+    <use href="#bird" x="261" y="135"/><use href="#bird" transform="translate(302 112) scale(.65)"/><use href="#bird" x="1114" y="112"/>
+    <path fill="#53dbdf" d="M0 490Q180 470 400 490T900 490T1440 490V800H0Z"/>
+    <path fill="#23c4cf" d="M0 560Q200 579 400 550T980 560T1440 564V800H0Z"/>
+    <path fill="#12afc4" d="M0 660Q200 627 400 666T990 660T1440 681V800H0Z"/>
+    <use href="#island" transform="translate(106 536) scale(1.15)"/><use href="#island" transform="translate(1414 504) scale(-.8 .8)"/>
+    <use href="#boat" transform="translate(1246 602) rotate(6)"/>
+    <g stroke="#bafff5" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8">
+      <path d="M22 578h81m14 0h23M1216 620h94m19 0h17M95 690h87m-59 14h91M1159 531h76m23 0h20M1272 755h55m12 0h29"/>
+    </g>
+    <use href="#glint" x="200" y="616"/><use href="#glint" x="73" y="645"/><use href="#glint" x="1351" y="694"/>
+    <path d="M0 730Q230 735 385 805H0ZM1100 804Q1300 752 1440 756V810Z" fill="#e6ffeb"/>
+    <path d="M0 747Q230 748 380 812H0ZM1115 811Q1276 776 1440 771V810Z" fill="#ffe3a3"/>
+  </svg>
+</div>
+<header id="tools">
+  <button id="cupOpen">🏆 班級比賽</button>
+  <button id="onlineOpen">🌐 線上挑戰</button>
+  <button id="leave" hidden>離開</button>
+  <button id="mute" aria-label="靜音"></button>
+  <button id="pause" hidden>暫停</button>
+</header>
+<main id="menu">
+  <h1><span>乘法小島</span><strong>大對戰</strong></h1>
+  <section class="board">
+    <h2><b>1</b>選遊戲</h2>
+    <div class="row" id="games"></div>
+    <h2><b>2</b>選對手</h2>
+    <div class="row" id="opponents"></div>
+    <h2><b>3</b>選乘法範圍 <small>可以選好幾個</small></h2>
+    <div class="row tables" id="common"></div>
+    <div id="splitSummary" hidden></div>
+    <div class="actions">
+      <button id="settings">老師設定</button>
+      <button id="start" class="primary" disabled>開始對戰 <span>▶</span></button>
+      <button id="help">怎麼玩</button>
+    </div>
+  </section>
+</main>
+<main id="cupPage" hidden></main>
+<dialog id="cupDialog"></dialog>
+<main id="match" hidden>
+  <div id="clock"></div>
+  <div id="field">
+    <section class="team left"></section>
+    <section id="middle">
+      <h2 id="gameName"></h2>
+      <div id="score"></div>
+      <div id="scene"></div>
+      <div id="notice"></div>
+    </section>
+    <section class="team right"></section>
+  </div>
+  <div id="veil" hidden>
+    <div id="countdown"></div>
+    <section class="board" id="break" hidden>
+      <h2>先休息一下</h2>
+      <button class="primary" id="resume">繼續</button>
+      <button id="end">結束這一局</button>
+      <button id="quietNow"></button>
+    </section>
+  </div>
+</main>
+<main id="results" class="board" hidden>
+  <h2 id="winner"></h2>
+  <div id="summary"></div>
+  <div class="actions"><button id="again" class="primary">再玩一次</button><button id="back">回選單</button></div>
+</main>
+<dialog id="teacher">
+  <form method="dialog">
+    <h2>老師設定</h2>
+    <label>題型<select id="mode"><option value="forward">看算式選答案</option><option value="reverse">看答案選算式</option><option value="mixed">混合</option></select></label>
+    <label><input id="split" type="checkbox">左右選不同的乘法範圍</label>
+    <div id="sides"></div>
+    <p>起跑優惠可多拉幾格、多長幾節，或多幾秒引信。</p>
+    <label><input type="checkbox" id="shrink" checked>種果樹連對 3 題，對方縮 1 節</label>
+    <label><input type="checkbox" id="quiet">安靜模式（關倒數聲、輕柔爆開）</label>
+    <button class="primary">完成</button>
+  </form>
+</dialog>
+<dialog id="guide">
+  <form method="dialog">
+    <h2>怎麼玩</h2>
+    <p>每份幾個 × 幾份。例如 2 × 3 是每份 2 個，有 3 份。</p>
+    <p>點自己的答案，或按鍵盤。左邊用 1 2 3 4，右邊用 7 8 9 0。螢幕只能點一處時，可以用鍵盤。</p>
+    <p>答錯了，先看口訣。再做 3 題，試一次！</p>
+    <p><b>拔河</b>　答對拉 1 格，連對 3 題拉 2 格。先拉到 6 格就贏！</p>
+    <p><b>種果樹</b>　答對長 1 節，先長到 6 節就贏！老師可以開關連對 3 題讓對方縮 1 節的玩法。</p>
+    <p>拔河和種果樹玩 2 分鐘。時間到，領先的隊伍贏，一樣就平手。</p>
+    <p><b>傳炸彈</b>　拿到才答，答對就傳走。引信從 15 秒開始，每傳一次少 1 秒，最短 6 秒。爆開時，另一隊得 1 顆星。每回合 60 秒，沒爆開就都沒星。先拿 3 顆星，或玩完 5 回合比星星！</p>
+    <button class="primary">知道了</button>
+  </form>
+</dialog>
+<script src="js/questions.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/cup.js"></script>
+<script src="js/cup-ui.js"></script>
+<script src="js/app.js"></script>
+<section id="online" hidden></section>
+<script src="js/room.js"></script>
+<script src="js/net.js"></script>
+<script src="js/online-ui.js"></script>
+</body>
+</html>
