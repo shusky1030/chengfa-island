@@ -1,0 +1,67 @@
+#tools #cupOpen{background:#ffedaa;border-color:white;color:#754318}
+#cupPage{width:100%;min-width:0}
+body:has(#cupPage:not([hidden])){grid-template-columns:100%}
+.cupPanel{margin:24px auto;width:min(94%,940px);padding:clamp(14px,3vw,38px);text-align:center;font-size:clamp(17px,1.6vw,22px)}
+.cupPanel h2{justify-content:center;font-size:1.6em;margin-bottom:1em}
+.cupPanel p{margin:1em 0}
+.cupBar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px}
+.cupBar button:not(.primary){padding:9px 16px;font-size:inherit}
+.cupPanel input{width:100%;min-width:0;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font:inherit;color:inherit}
+#cupSize{width:5em}
+#roster{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#cupError,.cupWarning{color:#952715;background:#fff1cf;border-radius:10px;text-align:center}
+#cupError:empty{display:none}
+.cupSides{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:30px}
+.cupSides>div{background:#daf4ff;padding:14px;border-radius:24px}
+.cupSides>div+div{background:#ffe3da}
+.cupSides svg{display:block;width:45%;margin:auto}
+.cupSides strong{display:block;font-size:clamp(20px,4vw,50px);overflow-wrap:anywhere}
+.podium{font-size:clamp(20px,2.2vw,34px)}
+.podium strong{color:#884400}
+.podium .cupBar{background:#ffedac;border-radius:24px;font-size:1.35em;padding:16px}
+.podium svg{width:2em}
+#cupDialog hr{border:1px solid var(--line);margin:24px auto}
+#clearCup{color:#a12921}
+#cupActions{margin-top:20px}
+#cupActions .primary{font-size:clamp(18px,2vw,28px)}
+#bracket{--gap:clamp(22px,3vw,72px);width:min(100%,2100px);min-width:810px;height:max(720px,100dvh);margin:auto;
+  padding:1.5vh 2.1vw 2vh;display:flex;flex-direction:column;gap:1.4vh;font-size:clamp(16px,1.45vw,30px)}
+.cupNav{justify-content:flex-start;gap:1vw}
+.cupNav strong{font-size:1.48em;text-shadow:0 2px white}
+.cupNav span{margin-right:auto}
+.callout{background:#fffdf2;border:4px solid white;box-shadow:0 5px #3e9fb7;border-radius:24px;padding:.3em;gap:1.2vw;flex-wrap:nowrap}
+.callout strong{font-size:1.5em}
+.callout svg{width:2.6em}
+.callout .primary{font-size:1.15em;min-height:0;padding:.45em 1.2em}
+#rounds{display:flex;flex:1;min-height:0;gap:var(--gap);justify-content:center}
+.cupRound{display:flex;flex-direction:column;flex:1;min-width:0;max-width:580px}
+.cupRound h3{text-align:center;font-size:1.05em;background:#116380;color:white;border-radius:2em;padding:.18em;letter-spacing:.08em}
+.cupRound:last-child h3{color:#643800;background:#ffdc77}
+.cupRound>div{display:flex;flex-direction:column;flex:1;min-height:0}
+.branch{position:relative;display:grid;align-items:center;flex:1;min-height:0}
+.branch:before,.branch:after{content:"";position:absolute;width:calc(var(--gap)/2 + 1px);border-color:#287c94;border-style:solid;border-width:0}
+.cupRound:not(:last-child) .branch:after{left:100%;height:50%;top:50%;border-width:4px 4px 0 0;border-top-right-radius:10px}
+.cupRound:not(:last-child) .branch:nth-child(even):after{top:auto;bottom:50%;border-width:0 4px 4px 0;border-radius:0 0 10px}
+.cupRound:not(:first-child) .branch:before{right:100%;border-top-width:4px}
+.duel{display:grid;grid-template-columns:1.65em 1fr;align-items:center;position:relative;background:#fffefa;border:2px solid white;
+  border-radius:.65em;box-shadow:0 3px #65adbb,0 5px 10px #13465c20;font-size:clamp(16px,min(1.65vw,2.62vh),34px);overflow:hidden}
+.duel>span{display:grid;place-items:center;align-self:stretch;background:#d8eff4;color:#315b71;font-size:.8em}
+.duel.upNext{outline:3px solid #ea8117}
+.upNext>span{background:#ffde86;color:#673400}
+.cupSlot{display:flex;align-items:center;justify-content:space-between;padding:0 .36em;line-height:1.32;min-height:1.38em}
+.cupSlot+.cupSlot{border-top:1px solid #cae3ea}
+.cupSlot small{font-size:.68em}
+.cupSlot.won{background:#c4f7dc;color:#00594b}
+@media(max-width:1100px){
+  #tools #cupOpen{font-size:16px;padding:0 9px}
+  #menu{padding-top:68px}
+}
+@media(max-width:650px){
+  #roster{grid-template-columns:repeat(2,1fr)}
+  #pickMatch{max-width:68vw}
+}
+
+.cupSetup{font-size:clamp(18px,1.6vw,22px)}
+.cupSetup input{height:auto}
+.cupSetup :is(input,select,button){min-height:44px}
+#cupTables button{padding-block:4px}
