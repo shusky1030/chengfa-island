@@ -380,7 +380,8 @@ function rWho(){
   ${S.studentMode?"":`<button class="pill hold" id="hold" aria-label="老師設定，按住兩秒">⚙️ 老師（按住 2 秒）<i></i></button>`}</div>
   ${pendingRoom?`<div class="banner" style="font-size:20px">🏁 要加入全班比賽（房間 ${pendingRoom}）：先點你的名字！</div>`:""}
   <h2 style="font-size:26px">你是誰？點一下你的名字</h2>
-  <div class="who-grid">${S.students.map(s=>`<button class="who" data-act="pick" data-id="${esc(s.id)}"><div class="av">${esc(s.avatar)}</div><div class="nm">${esc(s.name)}</div><div class="pill" style="box-shadow:none;background:var(--sky)">⭐ <span class="num">${s.stars}</span>　貼紙 <span class="num">${s.stickers.length}</span></div></button>`).join("")}</div>`;
+  <div class="who-grid">${S.students.map(s=>`<button class="who" data-act="pick" data-id="${esc(s.id)}"><div class="av">${esc(s.avatar)}</div><div class="nm">${esc(s.name)}</div><div class="pill" style="box-shadow:none;background:var(--sky)">⭐ <span class="num">${s.stars}</span>　貼紙 <span class="num">${s.stickers.length}</span></div></button>`).join("")}</div>
+  ${pendingRoom?"":`<div class="bar" style="justify-content:center"><a class="btn" href="https://shusky1030.github.io/chengfa-island/arena/" style="background:var(--coral);color:#fff;box-shadow:0 5px 0 #D24D41;text-decoration:none">⚔️ 大對戰（拔河、種果樹、傳炸彈）</a></div>`}`;
 }
 
 function rMap(){
